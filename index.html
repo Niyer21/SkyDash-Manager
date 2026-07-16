@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyDash-Manager - Clima Georreferenciado</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+
+  <!-- ==================== VISTA DE LOGIN ==================== -->
+  <section id="login-section" class="auth-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo-icon">⛅</div>
+        <h1>SkyDash-Manager</h1>
+        <p>Plataforma Meteorológica Georreferenciada</p>
+      </div>
+      
+      <form id="login-form">
+        <div class="input-group">
+          <label for="username">USUARIO</label>
+          <input type="text" id="username" placeholder="Usuario" required value="admin">
+        </div>
+        
+        <div class="input-group password-group">
+          <label for="password">CONTRASEÑA</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="password" placeholder="Contraseña" required value="admin2026">
+            <button type="button" id="btn-toggle-password" class="btn-toggle-pwd">👁️</button>
+          </div>
+        </div>
+        
+        <div id="auth-error" class="error-message hidden">
+          Usuario o contraseña incorrectos.
+        </div>
+
+        <button type="submit" id="btn-login" class="btn">
+          <span class="btn-text">Iniciar Sesión</span>
+          <span class="spinner hidden"></span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== VISTA DE DASHBOARD ==================== -->
+  <section id="dashboard-section" class="dashboard-wrapper hidden">
+    
+    <!-- BARRA LATERAL (SIDEBAR) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <span class="logo-emoji">⛅</span>
+          <h2>SkyDash</h2>
+        </div>
+        <!-- Selector de Tema (Botón Texto) -->
+        <button id="btn-toggle-theme" class="btn-theme-text">Modo Claro</button>
+      </div>
+
+      <!-- BUSCADOR -->
+      <div class="search-box">
+        <div class="search-input-wrapper">
+          <input type="text" id="search-input" placeholder="Buscar ciudad...">
+          <button id="btn-search" class="btn-icon">🔍</button>
+        </div>
+        <div id="search-results" class="search-results-list hidden"></div>
+      </div>
+
+      <!-- SECCIÓN FAVORITOS -->
+      <div class="favorites-section">
+        <h3>📍 Mis Ubicaciones</h3>
+        <ul id="favorites-list" class="favorites-list">
+          <!-- Ubicaciones guardadas agregadas dinámicamente -->
+        </ul>
+      </div>
+
+      <!-- FOOTER DE SIDEBAR -->
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span class="user-avatar">👤</span>
+          <div class="user-details">
+            <span class="user-name">Ingeniero UCAB</span>
+            <span class="user-role">Administrador</span>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn-logout" title="Cerrar Sesión">
+          <span>Cerrar Sesión</span> 🚪
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL (MAPA + DETALLE DERECHO) -->
+    <main class="main-content">
+      
+      <!-- MAPA INTERACTIVO -->
+      <div class="map-card">
+        <div id="map"></div>
+        
+        <!-- CONTROLES FLOTANTES EN MAPA -->
+        <div class="map-custom-controls">
+          <label class="control-label">
+            <input type="checkbox" id="chk-dark-view" checked> Vista Oscura
+          </label>
+          <label class="control-label">
+            <input type="checkbox" id="chk-radar"> Radar
+          </label>
+        </div>
+      </div>
+
+      <!-- PANEL DE DETALLE METEOROLÓGICO -->
+      <div class="weather-card">
+        <div id="weather-detail" class="weather-detail">
+          
+          <!-- ESTADO INICIAL (PLACEHOLDER) -->
+          <div id="weather-placeholder" class="weather-placeholder">
+            <div class="placeholder-icon">📍</div>
+            <p>Selecciona una ubicación en el mapa o busca una ciudad para ver el reporte meteorológico.</p>
+          </div>
+
+          <!-- DETALLE CLIMÁTICO REAL -->
+          <div id="weather-content" class="weather-content hidden">
+            <div class="weather-current-header">
+              <div class="location-info">
+                <h2 id="weather-city">Caracas</h2>
+                <p id="weather-coords">Lat: 10.48, Lon: -66.90</p>
+              </div>
+              <button id="btn-toggle-favorite" class="btn-favorite" title="Guardar en mis ubicaciones">
+                <span class="heart-icon">☆</span>
+              </button>
+            </div>
+
+            <!-- CLIMA ACTUAL -->
+            <div class="weather-current-main">
+              <div id="weather-icon" class="current-weather-icon">☀️</div>
+              <div class="current-temp-wrapper">
+                <span id="weather-temp" class="current-temp">24</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <p id="weather-desc" class="weather-desc">Despejado</p>
+            </div>
+
+            <!-- METRICAS DETALLADAS -->
+            <div class="weather-metrics">
+              <div class="metric-item">
+                <span class="metric-icon">💧</span>
+                <div class="metric-info">
+                  <span class="metric-label">Humedad</span>
+                  <span id="weather-humidity" class="metric-value">65%</span>
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-icon">💨</span>
+                <div class="metric-info">
+                  <span class="metric-label">Viento</span>
+                  <span id="weather-wind" class="metric-value">12 km/h</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PRONÓSTICO 7 DÍAS -->
+            <div class="weather-forecast">
+              <h3>Pronóstico de 7 Días</h3>
+              <div id="forecast-list" class="forecast-list">
+                <!-- Días de pronóstico agregados dinámicamente -->
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
